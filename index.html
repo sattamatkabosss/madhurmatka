@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Madhur Bazar | Live Results, Charts & Market Timings</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        // Tailwind Configuration for Custom Colors & Font
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#070b14',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Subtle custom scrollbar for tables */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f59e0b;
+        }
+        
+        /* Pulse animation for live dot */
+        @keyframes livePulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.6; }
+        }
+        .live-dot {
+            animation: livePulse 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-navy-950 text-slate-100 font-sans antialiased selection:bg-gold-500 selection:text-navy-950">
+
+    <!-- ==================== HEADER / NAVIGATION ==================== -->
+    <header class="sticky top-0 z-50 bg-navy-900/90 backdrop-blur-md border-b border-navy-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Brand / Logo -->
+                <a href="#home" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-lg shadow-gold-500/20 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-chart-line text-navy-950 text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                            MADHUR <span class="text-gold-400">BAZAR</span>
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-slate-400 font-medium tracking-wider uppercase">
+                            Informational Results & Charts Portal
+                        </p>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+                    <a href="#home" class="hover:text-gold-400 transition-colors py-2">Home</a>
+                    <a href="#live-results" class="hover:text-gold-400 transition-colors py-2">Live Results</a>
+                    <a href="#timings" class="hover:text-gold-400 transition-colors py-2">Market Timings</a>
+                    <a href="#charts" class="hover:text-gold-400 transition-colors py-2">Charts</a>
+                    <a href="#about" class="hover:text-gold-400 transition-colors py-2">About</a>
+                    <a href="#contact" class="hover:text-gold-400 transition-colors py-2">Contact</a>
+                </nav>
+
+                <!-- Refresh Button & Mobile Menu Toggle -->
+                <div class="flex items-center gap-3">
+                    <button id="headerRefreshBtn" onclick="refreshResults()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-semibold text-sm transition-all shadow-md shadow-gold-500/20 active:scale-95">
+                        <i id="refreshIcon" class="fa-solid fa-arrows-rotate"></i>
+                        <span>Refresh</span>
+                    </button>
+
+                    <!-- Mobile Menu Button -->
+                    <button id="mobileMenuBtn" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl bg-navy-800 text-slate-200 hover:text-gold-400 hover:bg-navy-700 transition-colors">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobileMenu" class="hidden md:hidden bg-navy-900 border-t border-navy-800 px-4 pt-2 pb-5 space-y-1 shadow-2xl">
+            <a href="#home" class="mobile-link block px-3 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-navy-800 hover:text-gold-400">Home</a>
+            <a href="#live-results" class="mobile-link block px-3 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-navy-800 hover:text-gold-400">Live Results</a>
+            <a href="#timings" class="mobile-link block px-3 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-navy-800 hover:text-gold-400">Market Timings</a>
+            <a href="#charts" class="mobile-link block px-3 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-navy-800 hover:text-gold-400">Charts</a>
+            <a href="#about" class="mobile-link block px-3 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-navy-800 hover:text-gold-400">About</a>
+            <a href="#contact" class="mobile-link block px-3 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-navy-800 hover:text-gold-400">Contact</a>
+            <button onclick="refreshResults()" class="w-full mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-semibold text-sm transition-all">
+                <i class="fa-solid fa-arrows-rotate"></i>
+                <span>Refresh Results</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="home" class="relative overflow-hidden py-12 sm:py-16 lg:py-20 border-b border-navy-800">
+        <!-- Subtle Background Glow -->
+        <div class="absolute inset-0 pointer-events-none">
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-64 bg-gold-500/10 blur-3xl rounded-full"></div>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <!-- Live Status Badge -->
+                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-navy-800/90 border border-navy-700 text-xs sm:text-sm font-medium mb-5 shadow-sm">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot"></span>
+                    <span class="text-emerald-400 font-semibold uppercase tracking-wide">Market Open / Live</span>
+                    <span class="text-slate-500">•</span>
+                    <span id="currentDateText" class="text-slate-300">Loading date...</span>
+                </div>
+
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4">
+                    Today's Featured <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-400 to-amber-300">Madhur Bazar</span> Results
+                </h2>
+                <p class="text-slate-400 text-base sm:text-lg">
+                    Fast, clean, and structured daily informational updates, historical Jodi &amp; Panel charts, and session schedules.
+                </p>
+            </div>
+
+            <!-- Featured Result Cards (Open, Jodi, Close) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl mx-auto">
+                <!-- Open Card -->
+                <div class="bg-navy-900 border border-navy-800 rounded-2xl p-6 text-center shadow-xl hover:border-gold-500/50 transition-all group">
+                    <span class="inline-block px-3 py-1 rounded-full bg-navy-800 text-gold-400 text-xs font-semibold uppercase tracking-wider mb-3">
+                        Open Result
+                    </span>
+                    <div id="heroOpenVal" class="text-4xl sm:text-5xl font-extrabold text-white tracking-widest my-2 group-hover:scale-105 transition-transform">
+                        248
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2">
+                        <i class="fa-regular fa-clock mr-1 text-gold-400"></i> Updated 11:35 AM
+                    </p>
+                </div>
+
+                <!-- Jodi Card (Highlighted) -->
+                <div class="bg-gradient-to-b from-navy-800 to-navy-900 border-2 border-gold-500/70 rounded-2xl p-6 text-center shadow-2xl shadow-gold-500/10 transform sm:-translate-y-2 transition-all group">
+                    <span class="inline-block px-3 py-1 rounded-full bg-gold-500 text-navy-950 text-xs font-bold uppercase tracking-wider mb-3">
+                        Featured Jodi
+                    </span>
+                    <div id="heroJodiVal" class="text-5xl sm:text-6xl font-extrabold text-gold-400 tracking-widest my-2 group-hover:scale-105 transition-transform">
+                        47
+                    </div>
+                    <p class="text-xs text-slate-300 mt-2">
+                        <i class="fa-solid fa-bolt mr-1 text-gold-400"></i> Madhur Morning
+                    </p>
+                </div>
+
+                <!-- Close Card -->
+                <div class="bg-navy-900 border border-navy-800 rounded-2xl p-6 text-center shadow-xl hover:border-gold-500/50 transition-all group">
+                    <span class="inline-block px-3 py-1 rounded-full bg-navy-800 text-gold-400 text-xs font-semibold uppercase tracking-wider mb-3">
+                        Close Result
+                    </span>
+                    <div id="heroCloseVal" class="text-4xl sm:text-5xl font-extrabold text-white tracking-widest my-2 group-hover:scale-105 transition-transform">
+                        368
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2">
+                        <i class="fa-regular fa-clock mr-1 text-gold-400"></i> Updated 12:35 PM
+                    </p>
+                </div>
+            </div>
+
+            <!-- Secondary Refresh CTA -->
+            <div class="mt-8 text-center">
+                <button onclick="refreshResults()" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 hover:border-gold-500/50 text-white font-semibold text-sm transition-all shadow-md active:scale-95">
+                    <i class="fa-solid fa-arrows-rotate text-gold-400"></i>
+                    <span>Refresh Latest Results</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MARKET RESULTS BOARD ==================== -->
+    <section id="live-results" class="py-14 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+                <h3 class="text-2xl sm:text-3xl font-bold text-white flex items-center gap-3">
+                    <i class="fa-solid fa-layer-group text-gold-400"></i>
+                    <span>Market Results Board</span>
+                </h3>
+                <p class="text-slate-400 text-sm sm:text-base mt-1">
+                    Daily live session updates with formatted Open, Jodi, and Close numbers.
+                </p>
+            </div>
+            <div id="lastUpdatedTime" class="text-xs text-slate-400 bg-navy-900 border border-navy-800 px-3 py-2 rounded-lg self-start sm:self-auto">
+                Last synced: Just now
+            </div>
+        </div>
+
+        <!-- Results Grid (Populated via JS for clean maintenance) -->
+        <div id="resultsBoardGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Cards injected by script -->
+        </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE JODI & PANEL CHART ==================== -->
+    <section id="charts" class="py-14 sm:py-16 bg-navy-900/50 border-y border-navy-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <div>
+                    <h3 class="text-2xl sm:text-3xl font-bold text-white flex items-center gap-3">
+                        <i class="fa-solid fa-table-cells text-gold-400"></i>
+                        <span>Jodi &amp; Panel Chart</span>
+                    </h3>
+                    <p class="text-slate-400 text-sm sm:text-base mt-1">
+                        Sample historical weekly data. Use the search box to filter by date, day, or number.
+                    </p>
+                </div>
+
+                <!-- Search / Filter Box -->
+                <div class="relative w-full md:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input 
+                        type="text" 
+                        id="chartSearchInput" 
+                        placeholder="Search date or number (e.g. 47)..." 
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-navy-950 border border-navy-700 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 text-sm text-white placeholder-slate-500 outline-none transition-all"
+                    >
+                </div>
+            </div>
+
+            <!-- Responsive Table Container -->
+            <div class="bg-navy-900 border border-navy-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-navy-950 text-gold-400 text-xs uppercase tracking-wider border-b border-navy-800">
+                                <th class="py-4 px-5 font-semibold whitespace-nowrap">Week / Date</th>
+                                <th class="py-4 px-4 font-semibold text-center whitespace-nowrap">Mon</th>
+                                <th class="py-4 px-4 font-semibold text-center whitespace-nowrap">Tue</th>
+                                <th class="py-4 px-4 font-semibold text-center whitespace-nowrap">Wed</th>
+                                <th class="py-4 px-4 font-semibold text-center whitespace-nowrap">Thu</th>
+                                <th class="py-4 px-4 font-semibold text-center whitespace-nowrap">Fri</th>
+                                <th class="py-4 px-4 font-semibold text-center whitespace-nowrap">Sat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="chartTableBody" class="divide-y divide-navy-800 text-sm">
+                            <!-- Rows injected by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noChartResults" class="hidden py-10 text-center text-slate-400 text-sm">
+                    <i class="fa-regular fa-folder-open text-2xl mb-2 block text-slate-500"></i>
+                    No matching records found. Try clearing your search filter.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MARKET TIMINGS SCHEDULE ==================== -->
+    <section id="timings" class="py-14 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+            <h3 class="text-2xl sm:text-3xl font-bold text-white flex items-center gap-3">
+                <i class="fa-regular fa-clock text-gold-400"></i>
+                <span>Market Timings Schedule</span>
+            </h3>
+            <p class="text-slate-400 text-sm sm:text-base mt-1">
+                Standard daily opening and closing hours for all listed sessions (IST).
+            </p>
+        </div>
+
+        <div class="bg-navy-900 border border-navy-800 rounded-2xl overflow-hidden shadow-xl">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-navy-950 text-gold-400 text-xs uppercase tracking-wider border-b border-navy-800">
+                            <th class="py-4 px-6 font-semibold">Session Name</th>
+                            <th class="py-4 px-6 font-semibold">Open Time</th>
+                            <th class="py-4 px-6 font-semibold">Close Time</th>
+                            <th class="py-4 px-6 font-semibold">Active Days</th>
+                            <th class="py-4 px-6 font-semibold text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-navy-800 text-sm text-slate-200">
+                        <tr class="hover:bg-navy-800/50 transition-colors">
+                            <td class="py-4 px-6 font-semibold text-white">Madhur Morning</td>
+                            <td class="py-4 px-6">11:35 AM</td>
+                            <td class="py-4 px-6">12:35 PM</td>
+                            <td class="py-4 px-6 text-slate-400">Mon – Sat</td>
+                            <td class="py-4 px-6 text-right">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Active</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-navy-800/50 transition-colors">
+                            <td class="py-4 px-6 font-semibold text-white">Madhur Day</td>
+                            <td class="py-4 px-6">01:30 PM</td>
+                            <td class="py-4 px-6">02:30 PM</td>
+                            <td class="py-4 px-6 text-slate-400">Mon – Sat</td>
+                            <td class="py-4 px-6 text-right">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-gold-500/15 text-gold-400 border border-gold-500/30">Upcoming</span>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-navy-800/50 transition-colors">
+                            <td class="py-4 px-6 font-semibold text-white">Madhur Night</td>
+                            <td class="py-4 px-6">08:30 PM</td>
+                            <td class="py-4 px-6">10:30 PM</td>
+                            <td class="py-4 px-6 text-slate-400">Mon – Sat</td>
+                            <td class="py-4 px-6 text-right">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-500/15 text-slate-300 border border-slate-500/30">Scheduled</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ABOUT / FAQ & DISCLAIMER ==================== -->
+    <section id="about" class="py-14 sm:py-16 bg-navy-900/50 border-t border-navy-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                
+                <!-- How to Read Charts / FAQ -->
+                <div>
+                    <h3 class="text-2xl sm:text-3xl font-bold text-white mb-6 flex items-center gap-3">
+                        <i class="fa-solid fa-circle-question text-gold-400"></i>
+                        <span>About &amp; How to Read Charts</span>
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="bg-navy-900 border border-navy-800 rounded-xl p-5">
+                            <h4 class="font-semibold text-gold-400 mb-1.5">What is the Open-Jodi-Close format?</h4>
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                Each result is displayed in a standard three-part format: a 3-digit <strong>Open Panel</strong> (e.g., 248), a 2-digit <strong>Jodi</strong> (e.g., 47), and a 3-digit <strong>Close Panel</strong> (e.g., 368).
+                            </p>
+                        </div>
+                        <div class="bg-navy-900 border border-navy-800 rounded-xl p-5">
+                            <h4 class="font-semibold text-gold-400 mb-1.5">How do I search the historical chart?</h4>
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                Simply type any date range (like "Dec 14"), or a specific 2-digit Jodi or 3-digit Panel number into the search bar above the chart to filter matching weekly records instantly.
+                            </p>
+                        </div>
+                        <div class="bg-navy-900 border border-navy-800 rounded-xl p-5">
+                            <h4 class="font-semibold text-gold-400 mb-1.5">How often are results refreshed?</h4>
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                Click the <strong>Refresh</strong> button in the navigation bar or hero section at any time to sync the latest sample display values.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disclaimer Box -->
+                <div class="flex flex-col justify-center">
+                    <div class="bg-gradient-to-br from-navy-900 to-navy-950 border-l-4 border-gold-500 border-y border-r border-navy-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-lg bg-gold-500/20 flex items-center justify-center text-gold-400">
+                                <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                            </div>
+                            <h4 class="text-xl font-bold text-white">Important Disclaimer</h4>
+                        </div>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+                            This website is created strictly for <strong>informational and entertainment purposes only</strong>. All numbers, schedules, and historical charts shown on this page are sample placeholder data displayed for UI demonstration.
+                        </p>
+                        <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
+                            We do not promote, facilitate, or conduct any form of real-money gambling, betting, or wagering. Visitors should always comply with their local laws and regulations.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER / CONTACT ==================== -->
+    <footer id="contact" class="bg-navy-950 border-t border-navy-800 pt-12 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-navy-800">
+                <!-- Brand -->
+                <div>
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-9 h-9 rounded-lg bg-gold-500 flex items-center justify-center">
+                            <i class="fa-solid fa-chart-line text-navy-950"></i>
+                        </div>
+                        <span class="text-lg font-extrabold text-white">MADHUR <span class="text-gold-400">BAZAR</span></span>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        A clean, modern informational portal for daily session updates, timings, and historical Jodi &amp; Panel charts.
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h5 class="text-white font-semibold mb-3">Quick Links</h5>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><a href="#home" class="hover:text-gold-400 transition-colors">Home</a></li>
+                        <li><a href="#live-results" class="hover:text-gold-400 transition-colors">Live Results</a></li>
+                        <li><a href="#charts" class="hover:text-gold-400 transition-colors">Jodi &amp; Panel Charts</a></li>
+                        <li><a href="#timings" class="hover:text-gold-400 transition-colors">Market Timings</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div>
+                    <h5 class="text-white font-semibold mb-3">Contact Portal</h5>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li class="flex items-center gap-2">
+                            <i class="fa-regular fa-envelope text-gold-400"></i>
+                            <span>info@madhurbazar-demo.example</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot text-gold-400"></i>
+                            <span>Informational Web Portal</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>&copy; <span id="copyrightYear">2026</span> Madhur Bazar Portal. For informational &amp; entertainment purposes only.</p>
+                <p>Designed with responsive HTML, Tailwind CSS &amp; JavaScript.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastNotification" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 ease-out">
+        <div class="flex items-center gap-3 px-5 py-3.5 rounded-xl bg-navy-800 border border-gold-500/60 text-white shadow-2xl shadow-black/50">
+            <i class="fa-solid fa-circle-check text-gold-400 text-lg"></i>
+            <div>
+                <p class="text-sm font-semibold">Results Updated</p>
+                <p id="toastSubText" class="text-xs text-slate-300">Latest data synced successfully.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // --- 1. Sample Market Sessions Data ---
+        const marketSessions = [
+            {
+                name: 'Madhur Morning',
+                openTime: '11:35 AM',
+                closeTime: '12:35 PM',
+                open: '248',
+                jodi: '47',
+                close: '368',
+                status: 'Live'
+            },
+            {
+                name: 'Madhur Day',
+                openTime: '01:30 PM',
+                closeTime: '02:30 PM',
+                open: '159',
+                jodi: '52',
+                close: '200',
+                status: 'Updated'
+            },
+            {
+                name: 'Madhur Night',
+                openTime: '08:30 PM',
+                closeTime: '10:30 PM',
+                open: '456',
+                jodi: '58',
+                close: '125',
+                status: 'Closed'
+            }
+        ];
+
+        // --- 2. Sample Weekly Historical Chart Data ---
+        const weeklyChartData = [
+            { week: 'Dec 21 - Dec 26', mon: '248-47-368', tue: '159-52-200', wed: '346-39-180', thu: '457-61-290', fri: '123-64-590', sat: '789-41-335' },
+            { week: 'Dec 14 - Dec 19', mon: '118-04-220', tue: '358-63-148', wed: '269-75-456', thu: '137-19-289', fri: '568-90-190', sat: '349-62-480' },
+            { week: 'Dec 07 - Dec 12', mon: '469-91-236', tue: '250-78-350', wed: '145-06-150', thu: '678-12-390', fri: '239-45-168', sat: '129-27-340' },
+            { week: 'Nov 30 - Dec 05', mon: '379-94-220', tue: '148-36-268', wed: '567-82-138', thu: '249-51-128', fri: '356-48-260', sat: '119-17-250' },
+            { week: 'Nov 23 - Nov 28', mon: '238-35-140', tue: '459-89-360', wed: '126-93-490', thu: '348-54-130', fri: '257-46-240', sat: '589-20-190' }
+        ];
+
+        // --- 3. Initialize Current Date & Year ---
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDateText').textContent = now.toLocaleDateString('en-IN', options);
+            document.getElementById('copyrightYear').textContent = now.getFullYear();
+        }
+
+        // --- 4. Render Market Results Board ---
+        function renderResultsBoard() {
+            const grid = document.getElementById('resultsBoardGrid');
+            grid.innerHTML = marketSessions.map(session => {
+                const isLive = session.status === 'Live';
+                const badgeClass = isLive 
+                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' 
+                    : session.status === 'Updated'
+                        ? 'bg-gold-500/15 text-gold-400 border-gold-500/30'
+                        : 'bg-slate-500/15 text-slate-300 border-slate-500/30';
+
+                return `
+                    <div class="bg-navy-900 border border-navy-800 rounded-2xl p-6 shadow-lg hover:border-gold-500/60 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <h4 class="text-lg font-bold text-white">${session.name}</h4>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeClass}">
+                                    ${isLive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>' : ''}
+                                    ${session.status}
+                                </span>
+                            </div>
+
+                            <!-- Formatted Result Numbers -->
+                            <div class="bg-navy-950 border border-navy-800 rounded-xl py-4 px-3 text-center my-4">
+                                <span class="text-2xl sm:text-3xl font-extrabold tracking-widest text-gold-400">
+                                    ${session.open}<span class="text-slate-600 mx-1">-</span><span class="text-white">${session.jodi}</span><span class="text-slate-600 mx-1">-</span>${session.close}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-navy-800">
+                            <span><i class="fa-regular fa-clock text-gold-400 mr-1"></i> Open: <strong class="text-slate-200">${session.openTime}</strong></span>
+                            <span>Close: <strong class="text-slate-200">${session.closeTime}</strong></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- 5. Render & Filter Historical Chart Table ---
+        function renderChartTable(filterText = '') {
+            const tbody = document.getElementById('chartTableBody');
+            const noResults = document.getElementById('noChartResults');
+            const query = filterText.trim().toLowerCase();
+
+            const filtered = weeklyChartData.filter(row => {
+                if (!query) return true;
+                return Object.values(row).some(val => val.toLowerCase().includes(query));
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+
+            noResults.classList.add('hidden');
+            tbody.innerHTML = filtered.map(row => {
+                const formatCell = (val) => {
+                    const [open, jodi, close] = val.split('-');
+                    return `
+                        <div class="inline-flex flex-col items-center bg-navy-950/70 border border-navy-800 rounded-lg px-2.5 py-1.5 min-w-[76px]">
+                            <span class="text-[10px] text-slate-400 tracking-wider">${open}</span>
+                            <span class="text-sm font-bold text-gold-400 my-0.5">${jodi}</span>
+                            <span class="text-[10px] text-slate-400 tracking-wider">${close}</span>
+                        </div>
+                    `;
+                };
+
+                return `
+                    <tr class="hover:bg-navy-800/40 transition-colors">
+                        <td class="py-3.5 px-5 font-semibold text-white whitespace-nowrap">${row.week}</td>
+                        <td class="py-3 px-2 text-center">${formatCell(row.mon)}</td>
+                        <td class="py-3 px-2 text-center">${formatCell(row.tue)}</td>
+                        <td class="py-3 px-2 text-center">${formatCell(row.wed)}</td>
+                        <td class="py-3 px-2 text-center">${formatCell(row.thu)}</td>
+                        <td class="py-3 px-2 text-center">${formatCell(row.fri)}</td>
+                        <td class="py-3 px-2 text-center">${formatCell(row.sat)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- 6. Toast Notification Helper ---
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            const subText = document.getElementById('toastSubText');
+            subText.textContent = message;
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        // --- 7. Refresh Results Handler ---
+        function refreshResults() {
+            const icon = document.getElementById('refreshIcon');
+            if (icon) icon.classList.add('fa-spin');
+
+            setTimeout(() => {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                document.getElementById('lastUpdatedTime').textContent = `Last synced: ${timeStr}`;
+
+                if (icon) icon.classList.remove('fa-spin');
+                showToast(`All market results refreshed at ${timeStr}.`);
+            }, 500);
+        }
+
+        // --- 8. Event Listeners & Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCurrentDate();
+            renderResultsBoard();
+            renderChartTable();
+
+            // Search input listener
+            const searchInput = document.getElementById('chartSearchInput');
+            searchInput.addEventListener('input', (e) => {
+                renderChartTable(e.target.value);
+            });
+
+            // Mobile menu toggle
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Close mobile menu when a link is clicked
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
